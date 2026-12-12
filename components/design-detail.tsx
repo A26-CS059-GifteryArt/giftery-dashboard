@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Download, File, Layers3 } from "lucide-react";
 import { ApiError } from "@/lib/api/client.mjs";
 import type { AdminDesign, DesignAsset, PhysicalTestStatus, ReviewStatus } from "@/lib/api/types";
-import { categories, formatDate, physicalStatuses, reviewStatuses, rupiah } from "@/lib/dashboard";
+import { categories, formatDate, physicalStatuses, productionFileLabel, reviewStatuses, rupiah } from "@/lib/dashboard";
 import { ErrorMessage, Loading, Notice, PageIntro, ReviewBadge } from "./dashboard-ui";
 import { api, useResource, useSession } from "./session";
 
@@ -65,7 +65,7 @@ export function DesignDetail({ code }: { code: string }) {
         </section>
         <section className="panel detail-panel">
           <h2>Berkas produksi</h2>
-          <Files code={code} assets={data.assets.filter(asset => asset.assetType === "THREE_MF" || asset.assetType === "UV_IMAGE")} />
+          <Files code={code} assets={data.assets} />
         </section>
         <section className="panel detail-panel">
           <h2>Review operator</h2>
@@ -115,6 +115,10 @@ function Files({ code, assets }: { code: string; assets: DesignAsset[] }) {
   const { token, handleUnauthorized } = useSession();
   const [busy, setBusy] = useState<string>();
   const [problem, setProblem] = useState<{ error: unknown }>();
+  const productionFiles = assets.flatMap(asset => {
+    const label = productionFileLabel(asset);
+    return label ? [{ asset, label }] : [];
+  });
 
   async function download(asset: DesignAsset) {
     setBusy(asset.id);
@@ -140,9 +144,9 @@ function Files({ code, assets }: { code: string; assets: DesignAsset[] }) {
 
   return <>
     {problem && <Notice title="Unduhan gagal" error><ErrorMessage error={problem.error} /></Notice>}
-    {!assets.length ? <p>Belum ada berkas produksi untuk desain ini.</p> :
-      <ul className="files">{assets.map(asset => <li key={asset.id}>
-        <File size={20} aria-hidden /><div><strong>{asset.fileName}</strong><small>{asset.assetType === "THREE_MF" ? "Model 3MF" : `Gambar UV PNG${asset.dpi ? ` · ${asset.dpi} DPI` : ""}`}</small></div>
+    {!productionFiles.length ? <p>Belum ada berkas produksi untuk desain ini.</p> :
+      <ul className="files">{productionFiles.map(({ asset, label }) => <li key={asset.id}>
+        <File size={20} aria-hidden /><div><strong>{asset.fileName}</strong><small>{label}</small></div>
         <button className="button outline" type="button" disabled={!!busy} onClick={() => download(asset)} aria-label={`Unduh ${asset.fileName}`}><Download size={17} aria-hidden />{busy === asset.id ? "Memuat…" : "Unduh"}</button>
       </li>)}</ul>}
   </>;

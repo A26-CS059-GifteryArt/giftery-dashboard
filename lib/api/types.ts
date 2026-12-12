@@ -89,7 +89,7 @@ export type DesignAsset = {
 export type AssetDownload = { url: string } | { blob: Blob };
 export type AdminDesign = AdminDesignSummary & {
   shopee: { variantLabel: string; priceIdr: number; url: string; isSimulated: boolean };
-  filamentSummary: { extruderSlot: number; hex: string; name: string }[];
+  filamentSummary: { extruderSlot: number | null; hex: string; name: string }[];
   uvRegistration?: {
     baseWidthMm: number; baseHeightMm: number; printAreaWidthMm: number; printAreaHeightMm: number;
     offsetXMm: number; offsetYMm: number; scale: number; rotationDeg: number; dpi: number;

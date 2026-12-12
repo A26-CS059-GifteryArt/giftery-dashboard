@@ -31,16 +31,13 @@ model yang dapat dicetak. Mock tidak memerlukan database, akun nyata, atau R2.
 
 - Isi `NEXT_PUBLIC_API_BASE_URL` dengan alamat API backend lengkap hingga
   `/api/v1`, lalu mulai ulang server pengembangan atau bangun ulang aplikasi.
-- Pada backend, atur `CORS_ORIGIN` ke origin dashboard, misalnya
-  `http://localhost:3000` (tanpa path). Konfigurasi backend saat ini hanya
-  menerima satu origin.
-- Backend `main` belum melayani endpoint admin. UI menggunakan
-  [API_CONTRACT.md §3](https://github.com/A26-CS059-GifteryArt/giftery-backend/blob/main/API_CONTRACT.md#3-endpoint-admin--operator-apiv1admin)
-  dan mock untuk verifikasi lokal. Kontrak belum merinci envelope paginasi,
-  isi log review, payload Shopee, atau nama field URL unduhan. Mock memakai
-  `{ items, total, page, limit }`, field log sesuai skema database, field
-  pemetaan katalog, serta `{ url }` untuk URL bertanda tangan. Cocokkan
-  konvensi ini dengan implementasi backend sebelum integrasi.
+- Gunakan backend `main` (7a73493 atau lebih baru). Di backend, atur
+  `DASHBOARD_CORS_ORIGIN` ke origin dashboard tanpa path. Jika frontend
+  pelanggan memakai port 3000, jalankan dashboard dengan
+  `npm run dev -- --port 3001` dan atur `DASHBOARD_CORS_ORIGIN=http://localhost:3001`.
+  `CORS_ORIGIN` tetap menunjuk ke frontend pelanggan.
+- Matikan mock ketika menggunakan backend di port yang sama. Masuk dengan
+  akun hasil seed backend, bukan akun fixture.
 
 Token Bearer disimpan di `sessionStorage` tab. Dashboard memeriksa profil
 melalui endpoint `auth/me`; backend tetap bertanggung jawab untuk

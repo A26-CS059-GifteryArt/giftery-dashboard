@@ -1,4 +1,4 @@
-import type { Category, PhysicalTestStatus, ReviewStatus } from "@/lib/api/types";
+import type { Category, DesignAsset, PhysicalTestStatus, ReviewStatus } from "@/lib/api/types";
 
 export const categories = {
   PUZZLE_KEYCAP: "Puzzle Keycap",
@@ -20,6 +20,15 @@ export const physicalStatuses = {
   PASSED: "Lulus",
   FAILED: "Tidak lulus",
 } satisfies Record<PhysicalTestStatus, string>;
+
+export function productionFileLabel(asset: Pick<DesignAsset, "assetType" | "dpi">) {
+  switch (asset.assetType) {
+    case "THREE_MF": return "Model 3MF";
+    case "STL": return "Model STL";
+    case "UV_IMAGE": return `Gambar UV PNG${asset.dpi ? ` · ${asset.dpi} DPI` : ""}`;
+    default: return null;
+  }
+}
 
 export const rupiah = (amount: number) => new Intl.NumberFormat("id-ID", {
   style: "currency", currency: "IDR", maximumFractionDigits: 0,
