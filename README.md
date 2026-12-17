@@ -4,6 +4,25 @@ Dashboard internal Giftery Art untuk melihat desain produksi, mengunduh berkas,
 mencatat review operator, dan mengelola pemetaan Shopee. Antarmuka pelanggan
 berada di `giftery-frontend`.
 
+## Fitur utama
+
+- **Daftar desain (`/admin`)**: pencarian berdasarkan kode desain atau judul,
+  filter kategori & status review, serta dropdown pratinjau cepat per baris yang
+  menampilkan pratinjau tampak atas model `.3mf` (render offscreen Three.js di
+  browser dengan fallback `PREVIEW_PNG`) dan daftar warna filamen unik.
+- **Rincian desain (`/admin/designs/[code]`)**:
+  - **Pratinjau 3D interaktif** dari arsip `.3mf` (Three.js + parser `.3mf` di
+    browser) dengan pilihan mode **Disatukan / Terpisah**, sudut kamera
+    (**Perspektif / Atas / Bawah**), zoom, reset kamera, serta fallback ke
+    `PREVIEW_PNG`.
+  - Tata letak 2 kolom terpisah: **Komponen produksi** & **Berkas produksi** di
+    kolom kiri; **Penyelarasan UV** (hanya tampil jika desain memiliki
+    `ALIGNMENT_OVERLAY` atau `uvRegistration`) & **Review operator** di kolom
+    kanan sehingga kartu **Review operator** otomatis naik ke atas pada desain
+    non-UV.
+- **Pemetaan Shopee (`/admin/shopee-mappings`)**: pengelolaan varian, harga,
+  tautan Shopee, dan status konfirmasi (`isSimulated`).
+
 ## Jalankan secara lokal
 
 Gunakan Node.js 22 dan npm, lalu jalankan:
@@ -19,8 +38,8 @@ Buka [localhost:3000/admin](http://localhost:3000/admin). Akun fixture:
 
 | Peran | Email | Kata sandi fixture |
 | --- | --- | --- |
-| Admin | `admin@gifteryart.test` | `giftery-demo` |
-| Operator | `operator@gifteryart.test` | `giftery-demo` |
+| Admin | `admin@gifteryart.id` | `giftery-demo` |
+| Operator | `operator@gifteryart.id` | `giftery-demo` |
 
 Mock berjalan di loopback untuk pengembangan saja. Perubahan dan sesi hilang
 saat proses mock dihentikan. Mulai dari `GFT-A8K92M` untuk melihat contoh

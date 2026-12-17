@@ -47,6 +47,9 @@ const server = createServer(async (req, res) => {
   if (url.pathname === "/fixtures/alignment-overlay.png" && method === "GET") {
     return sendFile(res, "alignment-overlay.png", "image/png", overlay);
   }
+  if (url.pathname === "/fixtures/preview.png" && method === "GET") {
+    return sendFile(res, "preview.png", "image/png", artwork);
+  }
   const path = url.pathname;
   try {
     if (path === prefix + "/auth/login" && method === "POST") {
@@ -94,6 +97,7 @@ const server = createServer(async (req, res) => {
         const asset = design.assets.find(item => item.id === decodeURIComponent(assetId));
         if (!asset) return notFound(res);
         if (asset.assetType === "ALIGNMENT_OVERLAY") return ok(res, { url: `http://localhost:${port}/fixtures/alignment-overlay.png` });
+        if (asset.assetType === "PREVIEW_PNG") return ok(res, { url: `http://localhost:${port}/fixtures/preview.png` });
         if (asset.assetType === "UV_IMAGE") return sendFile(res, asset.fileName, "image/png", artwork);
         return sendFile(res, asset.fileName, "model/3mf", "Fixture placeholder; not for production.\n");
       }

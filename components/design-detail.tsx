@@ -1,14 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowLeft, Download, File, Layers3 } from "lucide-react";
+import { ArrowLeft, Box, Download, File, Layers3 } from "lucide-react";
 import { ApiError } from "@/lib/api/client.mjs";
 import type { AdminDesign, DesignAsset, PhysicalTestStatus, ReviewStatus } from "@/lib/api/types";
 import { categories, formatDate, physicalStatuses, productionFileLabel, reviewStatuses, rupiah } from "@/lib/dashboard";
 import { ErrorMessage, Loading, Notice, PageIntro, ReviewBadge } from "./dashboard-ui";
+import { DesignAssetImage } from "./design-asset-image";
 import { api, useResource, useSession } from "./session";
+
+const Design3dViewer = dynamic(
+  () => import("./design-3d-viewer").then(module => module.Design3dViewer),
+  { ssr: false, loading: () => <Loading>Menyiapkan pratinjau 3D…</Loading> },
+);
 
 export function DesignDetail({ code }: { code: string }) {
   const { token } = useSession();
@@ -18,6 +25,7 @@ export function DesignDetail({ code }: { code: string }) {
   const data = result?.data;
   const unknown = result?.error instanceof ApiError && result.error.code === "DESIGN_NOT_FOUND";
   const overlay = data?.assets.find(asset => asset.assetType === "ALIGNMENT_OVERLAY");
+  const hasUvAlignment = Boolean(overlay || data?.uvRegistration);
 
   return <>
     <Link className="back-link" href="/admin"><ArrowLeft size={17} aria-hidden />Daftar desain</Link>
@@ -34,81 +42,67 @@ export function DesignDetail({ code }: { code: string }) {
       </div>
       {saved && <Notice title="Review berhasil disimpan" />}
       <div className="detail-grid">
-        <section className="panel detail-panel">
-          <h2>Komponen produksi</h2>
-          {!data.components.length ? <p>Belum ada komponen.</p> :
-            <table className="component-table"><thead><tr><th>No.</th><th>Komponen</th><th>Slot AMS</th><th>Spesifikasi</th></tr></thead>
-              <tbody>{[...data.components].sort((a, b) => a.sequenceOrder - b.sequenceOrder).map(component => <tr key={component.sequenceOrder}>
-                <td>{component.sequenceOrder}</td>
-                <td>{component.componentType.replaceAll("_", " ")}{component.baseColorHex && <small>{component.baseColorHex}</small>}</td>
-                <td>{component.extruderSlot ?? "—"}</td>
-                <td>{component.metadata ? Object.entries(component.metadata).map(([key, value]) => <small key={key}>{key}: {typeof value === "object" ? JSON.stringify(value) : String(value)}</small>) : "—"}</td>
-              </tr>)}</tbody></table>}
-          <h3>Filamen AMS</h3>
-          <div className="slots">{[1, 2, 3, 4].map(slot => {
-            const color = data.filamentSummary.find(color => color.extruderSlot === slot);
-            return <div className="slot" key={slot}><span>Slot {slot}</span><strong>{color && <i style={{ backgroundColor: color.hex }} />}{color?.name ?? "Kosong"}</strong>{color && <small>{color.hex}</small>}</div>;
-          })}</div>
-          <h3>Varian Shopee</h3>
-          <p>{data.shopee.variantLabel} · {rupiah(data.shopee.priceIdr)} · {data.shopee.isSimulated ? "Simulasi" : "Terkonfirmasi"}</p>
+        <section className="panel detail-panel preview-panel full-width">
+          <h2><Box size={21} aria-hidden /> Pratinjau 3D desain</h2>
+          <Design3dViewer key={data.id} design={data} />
         </section>
-        <section className="panel detail-panel align-panel">
-          <h2><Layers3 size={21} aria-hidden /> Penyelarasan UV</h2>
-          {overlay ? <Overlay key={overlay.id} code={code} asset={overlay} /> : <p>Overlay tidak tersedia untuk desain ini.</p>}
-          {data.uvRegistration && <dl className="uv-data">
-            <div><dt>Base</dt><dd>{data.uvRegistration.baseWidthMm} × {data.uvRegistration.baseHeightMm} mm</dd></div>
-            <div><dt>Area cetak</dt><dd>{data.uvRegistration.printAreaWidthMm} × {data.uvRegistration.printAreaHeightMm} mm</dd></div>
-            <div><dt>Offset X / Y</dt><dd>{data.uvRegistration.offsetXMm} / {data.uvRegistration.offsetYMm} mm</dd></div>
-            <div><dt>Skala / Rotasi</dt><dd>{data.uvRegistration.scale} / {data.uvRegistration.rotationDeg}°</dd></div>
-            <div><dt>Resolusi</dt><dd>{data.uvRegistration.dpi} DPI</dd></div>
-          </dl>}
-        </section>
-        <section className="panel detail-panel">
-          <h2>Berkas produksi</h2>
-          <Files code={code} assets={data.assets} />
-        </section>
-        <section className="panel detail-panel">
-          <h2>Review operator</h2>
-          <ReviewForm design={data} onSaved={() => { setSaved(true); reload(); }} />
-          {!!data.reviewLogs.length && <div className="review-history"><h3>Riwayat review</h3>{data.reviewLogs.map(log => <article key={log.id}>
-            <ReviewBadge status={log.toStatus} /><small>{formatDate(log.createdAt)} · {physicalStatuses[log.physicalTestStatus]}</small>{log.notes && <p>{log.notes}</p>}
-          </article>)}</div>}
-        </section>
+        <div className="detail-column">
+          <section className="panel detail-panel">
+            <h2>Komponen produksi</h2>
+            {!data.components.length ? <p>Belum ada komponen.</p> :
+              <table className="component-table"><thead><tr><th>No.</th><th>Komponen</th><th>Slot AMS</th><th>Spesifikasi</th></tr></thead>
+                <tbody>{[...data.components].sort((a, b) => a.sequenceOrder - b.sequenceOrder).map(component => <tr key={component.sequenceOrder}>
+                  <td>{component.sequenceOrder}</td>
+                  <td>{component.componentType.replaceAll("_", " ")}{component.baseColorHex && <small>{component.baseColorHex}</small>}</td>
+                  <td>{component.extruderSlot ?? "—"}</td>
+                  <td>{component.metadata ? Object.entries(component.metadata).map(([key, value]) => <small key={key}>{key}: {typeof value === "object" ? JSON.stringify(value) : String(value)}</small>) : "—"}</td>
+                </tr>)}</tbody></table>}
+            <h3>Filamen AMS</h3>
+            <div className="slots">{[1, 2, 3, 4].map(slot => {
+              const color = data.filamentSummary.find(color => color.extruderSlot === slot);
+              return <div className="slot" key={slot}><span>Slot {slot}</span><strong>{color && <i style={{ backgroundColor: color.hex }} />}{color?.name ?? "Kosong"}</strong>{color && <small>{color.hex}</small>}</div>;
+            })}</div>
+            <h3>Varian Shopee</h3>
+            <p>{data.shopee.variantLabel} · {rupiah(data.shopee.priceIdr)} · {data.shopee.isSimulated ? "Simulasi" : "Terkonfirmasi"}</p>
+          </section>
+          <section className="panel detail-panel">
+            <h2>Berkas produksi</h2>
+            <Files code={code} assets={data.assets} />
+          </section>
+        </div>
+        <div className="detail-column">
+          {hasUvAlignment && <section className="panel detail-panel align-panel">
+            <h2><Layers3 size={21} aria-hidden /> Penyelarasan UV</h2>
+            {overlay ? (
+              <DesignAssetImage
+                key={overlay.id}
+                code={code}
+                asset={overlay}
+                alt="Overlay penyelarasan area cetak UV terhadap base 3D"
+                loadingLabel="Memuat overlay…"
+                errorTitle="Overlay tidak dapat ditampilkan"
+                className="overlay"
+              />
+            ) : <p>Overlay tidak tersedia untuk desain ini.</p>}
+            {data.uvRegistration && <dl className="uv-data">
+              <div><dt>Base</dt><dd>{data.uvRegistration.baseWidthMm} × {data.uvRegistration.baseHeightMm} mm</dd></div>
+              <div><dt>Area cetak</dt><dd>{data.uvRegistration.printAreaWidthMm} × {data.uvRegistration.printAreaHeightMm} mm</dd></div>
+              <div><dt>Offset X / Y</dt><dd>{data.uvRegistration.offsetXMm} / {data.uvRegistration.offsetYMm} mm</dd></div>
+              <div><dt>Skala / Rotasi</dt><dd>{data.uvRegistration.scale} / {data.uvRegistration.rotationDeg}°</dd></div>
+              <div><dt>Resolusi</dt><dd>{data.uvRegistration.dpi} DPI</dd></div>
+            </dl>}
+          </section>}
+          <section className="panel detail-panel">
+            <h2>Review operator</h2>
+            <ReviewForm design={data} onSaved={() => { setSaved(true); reload(); }} />
+            {!!data.reviewLogs.length && <div className="review-history"><h3>Riwayat review</h3>{data.reviewLogs.map(log => <article key={log.id}>
+              <ReviewBadge status={log.toStatus} /><small>{formatDate(log.createdAt)} · {physicalStatuses[log.physicalTestStatus]}</small>{log.notes && <p>{log.notes}</p>}
+            </article>)}</div>}
+          </section>
+        </div>
       </div>
     </>}
   </>;
-}
-
-function Overlay({ code, asset }: { code: string; asset: DesignAsset }) {
-  const { token, handleUnauthorized } = useSession();
-  const [state, setState] = useState<{ src?: string; error?: unknown }>();
-  useEffect(() => {
-    const controller = new AbortController();
-    let objectUrl: string | undefined;
-    async function preview() {
-      try {
-        const download = await api.adminAssetDownload(token, code, asset.id, controller.signal);
-        if (controller.signal.aborted) return;
-        const src = "url" in download ? download.url : (objectUrl = URL.createObjectURL(download.blob));
-        setState({ src });
-      } catch (error) {
-        if (!controller.signal.aborted && !handleUnauthorized(error)) setState({ error });
-      }
-    }
-    void preview();
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [asset.id, code, handleUnauthorized, token]);
-
-  if (!state) return <Loading>Memuat overlay…</Loading>;
-  if (!state.src) return <Notice title="Overlay tidak dapat ditampilkan" error><ErrorMessage error={state.error} /></Notice>;
-  return <figure className="overlay">
-    {/* eslint-disable-next-line @next/next/no-img-element -- Overlay URLs are authenticated blobs or temporary signed URLs. */}
-    <img src={state.src} alt="Overlay penyelarasan area cetak UV terhadap base 3D" referrerPolicy="no-referrer" onError={() => setState({ error: new Error("overlay") })} />
-    <figcaption>{asset.fileName}</figcaption>
-  </figure>;
 }
 
 function Files({ code, assets }: { code: string; assets: DesignAsset[] }) {

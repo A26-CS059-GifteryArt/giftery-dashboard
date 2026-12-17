@@ -39,10 +39,14 @@ export const designs = rows.map(([code, title, mappingIndex, reviewStatus], inde
       uv ? { sequenceOrder: 2, componentType: "UV_LAYER", metadata: { colorCount: 6, dpi: 300 } }
         : { sequenceOrder: 2, componentType: mappingIndex === 1 ? "KEYCAP" : "CLICKER_TOP", baseColorHex: "#FFFFFF", extruderSlot: 1 },
     ],
-    assets: [asset("ast-base", "THREE_MF", "-base.3mf"), ...(uv ? [
-      asset("ast-uv", "UV_IMAGE", "-uv-300dpi.png", { widthPx: 449, heightPx: 449, dpi: 300 }),
-      asset("ast-overlay", "ALIGNMENT_OVERLAY", "-alignment-overlay.png"),
-    ] : [])],
+    assets: [
+      asset("ast-preview", "PREVIEW_PNG", "-preview.png", { widthPx: 449, heightPx: 449 }),
+      asset("ast-base", "THREE_MF", "-base.3mf"),
+      ...(uv ? [
+        asset("ast-uv", "UV_IMAGE", "-uv-300dpi.png", { widthPx: 449, heightPx: 449, dpi: 300 }),
+        asset("ast-overlay", "ALIGNMENT_OVERLAY", "-alignment-overlay.png"),
+      ] : []),
+    ],
     reviewLogs: [],
   };
 });
