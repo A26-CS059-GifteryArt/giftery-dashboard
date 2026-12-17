@@ -70,3 +70,11 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## CI/CD (GitHub Actions)
+
+Alur integrasi berkelanjutan didefinisikan pada [.github/workflows/ci.yml](./.github/workflows/ci.yml) menggunakan **Node.js 22**:
+
+- **Trigger**: berjalan otomatis pada setiap **Pull Request** ke `main`, **push** ke `main`, atau manual melalui `workflow_dispatch`.
+- **Job `check`**: menjalankan `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, dan `npm run build` (tanpa langkah migrasi database).
+- **Pembagian dengan Vercel**: pemeriksaan `lint`, `typecheck`, dan `test` disaring di GitHub Actions, sehingga Vercel fokus pada proses build dan deploy.
