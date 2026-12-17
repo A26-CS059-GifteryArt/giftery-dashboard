@@ -55,8 +55,6 @@ export function Design3dViewer({ design }: { design: AdminDesign }) {
     const controller = new AbortController();
     let disposed = false;
     let renderer: THREE.WebGLRenderer;
-    let controls: OrbitControls;
-    let observer: ResizeObserver;
     let uvCleanup: (() => void) | undefined;
 
     try {
@@ -74,7 +72,7 @@ export function Design3dViewer({ design }: { design: AdminDesign }) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 1, 3000);
-    controls = new OrbitControls(camera, renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
     controls.minDistance = 20;
     controls.maxDistance = 1200;
     controls.maxPolarAngle = Math.PI * 0.95;
@@ -160,7 +158,7 @@ export function Design3dViewer({ design }: { design: AdminDesign }) {
       camera.updateProjectionMatrix();
       positionCamera(currentAngle);
     };
-    observer = new ResizeObserver(resize);
+    const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
 
