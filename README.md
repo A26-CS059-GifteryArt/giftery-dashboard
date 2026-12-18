@@ -48,6 +48,7 @@ model yang dapat dicetak. Mock tidak memerlukan database, akun nyata, atau R2.
 
 ## Hubungkan ke backend
 
+- Referensi backend: [API_CONTRACT.md](https://github.com/A26-CS059-GifteryArt/giftery-backend/blob/main/API_CONTRACT.md) dan [DATABASE.md](https://github.com/A26-CS059-GifteryArt/giftery-backend/blob/main/DATABASE.md).
 - Isi `NEXT_PUBLIC_API_BASE_URL` dengan alamat API backend lengkap hingga
   `/api/v1`, lalu mulai ulang server pengembangan atau bangun ulang aplikasi.
 - Gunakan backend `main` (7a73493 atau lebih baru). Di backend, atur
