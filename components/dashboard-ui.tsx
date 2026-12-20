@@ -11,7 +11,7 @@ export function Brand({ href = "/admin" }: { href?: string }) {
 
 export function Header({ children }: { children?: ReactNode }) {
   return <header className="topbar"><div className="shell topbar-inner">
-    <Brand /><span className="workspace-label">Operasional</span>{children}
+    <Brand />{children}
   </div></header>;
 }
 
